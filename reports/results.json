@@ -1,0 +1,28 @@
+{
+  "best_params": {
+    "lr": 0.0018841476921545091,
+    "hidden_sizes": [
+      32,
+      128
+    ],
+    "dropout": 0.44360637128816327,
+    "batch_size": 128,
+    "weight_decay": 0.0011044350847124699
+  },
+  "best_val_f1_optuna": 0.662,
+  "epochs_trained": 50,
+  "best_epoch": 8,
+  "test": {
+    "f1": 0.596,
+    "precision": 0.479,
+    "recall": 0.789,
+    "accuracy": 0.777,
+    "confusion_matrix": {
+      "true_negative": 209,
+      "false_positive": 61,
+      "false_negative": 15,
+      "true_positive": 56
+    }
+  },
+  "project2_random_forest_test_f1": 0.614
+}

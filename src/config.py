@@ -2,7 +2,7 @@
 
 Same problem as Project 2 (predict if a Netflix title is highly rated,
 vote_average >= 8) and the SAME train/test split, so the neural network can be
-compared directly with Project 2's Random Forest (test F1 0.662).
+compared directly with Project 2's Random Forest.
 """
 from pathlib import Path
 
@@ -28,6 +28,9 @@ GENRE_FEATURES = [
     "genre_sci_fi_fantasy", "genre_thriller", "genre_war_politics",
 ]
 ALL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES + GENRE_FEATURES
+
+# Project 2's final Random Forest on the same test set (reports/test_results.json there)
+P2_TEST_F1 = 0.614
 
 # Model defaults (Optuna tunes these)
 HIDDEN_SIZES = (64, 32)

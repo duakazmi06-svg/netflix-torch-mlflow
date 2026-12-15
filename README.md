@@ -4,7 +4,7 @@
 
 Third part of one project:
 1. [ETL + EDA](https://github.com/duakazmi06-svg/netflix-content-intelligence): 1,809 Netflix titles from the TMDB API
-2. [scikit-learn pipeline](https://github.com/duakazmi06-svg/netflix-ml-pipeline): Random Forest, **test F1 0.662**
+2. [scikit-learn pipeline](https://github.com/duakazmi06-svg/netflix-ml-pipeline): Random Forest, **test F1 0.614**
 3. **This repo:** the same problem with a neural network
 
 ## The problem
@@ -59,7 +59,23 @@ python -m src.shapes       # trace one batch through the model, layer by layer
 python -m pytest -q        # tests
 ```
 
-Further stages (`src.train`, `src.tune`, `src.tracking`, `src.load_model`, `src.results`) are added by their owners.
+```bash
+python -m src.tune         # Optuna search (30 trials) -> reports/best_params.json
+python -m src.results      # final model with the best params, test set once, loss curves
+```
+
+## Results
+
+| | Value |
+|---|---|
+| Best Optuna trial | #6 · validation F1 **0.662** |
+| Best hyperparameters | layers [32, 128] · dropout 0.44 · lr 0.0019 · batch 128 · weight decay 0.0011 |
+| Overfitting | validation loss is lowest at **epoch 8**, then rises while training loss keeps falling; the epoch-8 weights are kept (`reports/loss_curves.png`) |
+| **Test F1 (used once)** | **0.596** · precision 0.479 · recall 0.789 · accuracy 0.777 |
+| Confusion matrix | found 56 of 71 highly rated titles · 61 false alarms |
+| vs Project 2 Random Forest | test F1 0.614, so the MLP is slightly lower (-0.018) |
+
+On 1,362 rows of tabular data, a tree ensemble is usually as good as or better than a neural network; the MLP trades precision for recall (it finds more highly rated titles but raises more false alarms).
 
 ## Structure
 
@@ -72,7 +88,10 @@ netflix-torch-mlflow/
 │   ├── config.py          # shared settings
 │   ├── data.py            # splits, preprocessing, Dataset, DataLoaders
 │   ├── model.py           # RatingMLP (nn.Module) + loss
-│   └── shapes.py          # tensor-shape trace for one batch
+│   ├── shapes.py          # tensor-shape trace for one batch
+│   ├── train.py           # training loop, early stopping
+│   ├── tune.py            # Optuna search
+│   └── results.py         # final model, test set once, loss curves
 ├── models/                # preprocessor.joblib (created by src.data)
 ├── reports/               # loss curves, results
 ├── tests/
