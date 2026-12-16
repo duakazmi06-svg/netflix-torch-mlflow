@@ -110,7 +110,7 @@ def plot_confusion(y_true, y_pred, path=CONFUSION_PATH) -> None:
     plt.close(fig)
 
 
-def main() -> None:
+def main(track: bool = False) -> None:
     params = load_best_params()
     print(f"Best Optuna trial {params['best_trial_number']}: validation F1 "
           f"{params['best_val_f1']:.3f}")
@@ -154,6 +154,14 @@ def main() -> None:
     print("\nSaved: reports/results.json, reports/loss_curves.png, "
           "reports/confusion_matrix.png, models/final_model.pt")
 
+    if track:    # optional: record this final run in MLflow (see tracking.py)
+        from src.tracking import log_final_run
+        run_id = log_final_run(model, data, params, history, results)
+        print(f"Logged final run to MLflow: {run_id}")
+
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description="Final model, test set once, loss curves")
+    parser.add_argument("--track", action="store_true", help="also log the final run to MLflow")
+    main(track=parser.parse_args().track)
