@@ -1,21 +1,39 @@
-"""Viva demo: trace ONE batch through the model and print the tensor shape
-after every layer.
+"""Viva demo: trace ONE batch through the FINAL model (Optuna's best
+hyperparameters) and print the tensor shape after every layer.
 
-    python -m src.shapes
+    python -m src.shapes             # final tuned model (reports/best_params.json)
+    python -m src.shapes --default   # the default sizes from config.py instead
 """
+import argparse
+import json
+
 import torch
 
+from src.config import DROPOUT, HIDDEN_SIZES, REPORTS_DIR
 from src.data import make_loaders, set_seed
 from src.model import RatingMLP, make_loss
 
+BEST_PARAMS_PATH = REPORTS_DIR / "best_params.json"
 
-def main() -> None:
+
+def model_settings(use_default: bool):
+    """(hidden_sizes, dropout, batch_size, label) of the model to trace."""
+    if not use_default and BEST_PARAMS_PATH.exists():
+        p = json.loads(BEST_PARAMS_PATH.read_text(encoding="utf-8"))
+        return (tuple(p["hidden_sizes"]), p["dropout"], p["batch_size"],
+                f"final model (Optuna best trial {p['best_trial_number']})")
+    return HIDDEN_SIZES, DROPOUT, 64, "default sizes from config.py"
+
+
+def main(use_default: bool = False) -> None:
+    hidden, dropout, batch_size, label = model_settings(use_default)
     set_seed()
-    b = make_loaders(save_preprocessor=False)
-    model = RatingMLP(b.n_features)
+    b = make_loaders(batch_size=batch_size, save_preprocessor=False)
+    model = RatingMLP(b.n_features, hidden, dropout)
     model.eval()                                    # Dropout off for a clean trace
 
     X, y = next(iter(b.train_loader))               # one batch from the DataLoader
+    print(f"Tracing the {label}: {[b.n_features, *hidden, 1]}")
     print(f"Batch from DataLoader: X {tuple(X.shape)}, y {tuple(y.shape)}\n")
     print(f"{'step':<4} {'layer':<52} output shape")
     print(f"{'':<4} {'input':<52} {tuple(X.shape)}")
@@ -34,4 +52,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Trace one batch through the model")
+    parser.add_argument("--default", action="store_true",
+                        help="trace the default sizes instead of the tuned model")
+    main(parser.parse_args().default)
