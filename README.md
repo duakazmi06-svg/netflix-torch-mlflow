@@ -63,7 +63,16 @@ python -m pytest -q        # tests
 python -m src.tune         # Optuna search (30 trials) -> reports/best_params.json
 python -m src.results      # final model with the best params, test set once, loss curves
 ```
+## Tracking with MLflow
 
+The MLflow store (`mlflow.db`, `mlartifacts/`) stays on each laptop and is not committed, so create the runs once after cloning:
+
+```bash
+python -m src.tracking --trials 30   # Optuna search, one MLflow run per trial (~30 s)
+python -m src.results --track        # final model + test set once, logged as run "final_model"
+python -m src.tracking --ui          # MLflow UI at http://127.0.0.1:5000
+python -m src.load_model             # load the logged model from MLflow and predict one title
+```
 ## Results
 
 | | Value |
